@@ -9,7 +9,7 @@ Services log request bodies, headers and error messages. In an Indian fintech th
 Existing tools pick one of two compromises. A list of patterns, like the OpenTelemetry Collector's redaction processor, masks every 12-digit order ID along with the Aadhaar numbers. A checksum, like Presidio and alcatraz use, is better, but it still passes 1 in 10 random numbers. UPI references (RRNs) are 12 digits too, so a checksum-only tool masks about a tenth of the IDs engineers use to trace a payment.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/problem-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/problem-dark.png">
   <img src="images/problem-light.png" alt="The same three log fields through a checksum-only tool and through Parda. Both mask the labelled Aadhaar number. The checksum-only tool also masks the UPI reference that passes the checksum by chance; Parda leaves it, because its label names it as a UPI reference.">
 </picture>
 
@@ -24,7 +24,7 @@ Many ID numbers end in a check digit: a last digit worked out from all the other
 From the right, double every second digit (taking 9 off any result over 9), then add everything up. The number is valid if the total is a multiple of 10.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/checksum-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/checksum-dark.png">
   <img src="images/checksum-light.png" alt="The Luhn check on the test card 4111 1111 1111 1111. Every second digit from the right is doubled: the 4 becomes 8 and seven 1s become 2s, adding up to 22. The eight digits kept add up to 8. The total is 30, a multiple of 10, so the number is valid. With a last digit of 2 the total is 31, which is invalid.">
 </picture>
 
@@ -49,7 +49,7 @@ So Parda treats the checksum as one piece of evidence and weighs it against the 
 Parda is a Go library with two front ends. The **Collector processor** sits between the receiver and the exporter of an OpenTelemetry Collector, so it covers every service, in any language, with no code change. The **slog handler** wraps a Go service's logger so values never leave the process. You can use both: the second pass leaves the first one's output alone.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/where-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/where-dark.png">
   <img src="images/where-light.png" alt="Go services with the slog handler and any other service send OTLP to the OpenTelemetry Collector. Inside it, the parda processor sits between the receiver and the exporter, which sends clean data to the log store. Parda also counts its findings in a metric, which a dashboard reads.">
 </picture>
 
@@ -118,7 +118,7 @@ From the start of a number, Parda reads backwards over quotes, colons, equals si
 The first meaningful word decides. If it isn't a label word, reading stops there. That rule is what keeps Parda safe by default: a stray word earlier in a sentence can never hide a number.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/labels-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/labels-dark.png">
   <img src="images/labels-light.png" alt="Two sentences read backwards from the number. In 'order placed by 3123 4567 8909' the reading stops at 'by', so 'order' never counts and the number is masked. In 'UPI txn no. 634512345673' the filler 'no.' is skipped and the reading lands on 'txn', which names a payment, so the number is left alone.">
 </picture>
 
@@ -140,7 +140,7 @@ A label that names both, like `aadhaar_txn_id`, gives medium. Teams who would ra
 A run of four-digit groups can hold more than one window that passes a check. Masking each window on its own can leave a real number readable: the last four digits a mask keeps become the first group of the next number. The fuzz tests were written to catch exactly this.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/overlaps-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/overlaps-dark.png">
   <img src="images/overlaps-light.png" alt="Five digit groups: 1234 5678 3123 4567 8909. The window 1234 5678 3123 passes the check by chance; the window 3123 4567 8909 is the real Aadhaar number. Masking only the first window leaves 3123 4567 8909 readable. Parda merges the two windows and masks all but the last four digits.">
 </picture>
 
@@ -172,7 +172,7 @@ Structured values are checked both as JSON and as Go prints them with `%+v`, bec
 ## The processor reads every field that can carry text
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/collector-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/collector-dark.png">
   <img src="images/collector-light.png" alt="The structure of OpenTelemetry data. Parda reads resource attributes, scope attributes, log record attributes, bodies and event names, and span names, attributes, status messages, events and links. It leaves scope names, severity text and trace state alone.">
 </picture>
 
@@ -202,7 +202,7 @@ It costs about 1.7 µs per log record with eight attributes, roughly 590,000 rec
 Four tools read the same 32,000 made-up telemetry attributes.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/compare-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/compare-dark.png">
   <img src="images/compare-light.png" alt="Named Aadhaar numbers found: Parda 100%, alcatraz, Presidio and patterns 83%. Labelled UPI references wrongly flagged: Parda 0%, alcatraz and Presidio 10%, patterns 100%. Aadhaar numbers in a field called reference found: Parda 0%, the others 100%. Time per attribute: Parda 0.5 µs, alcatraz 1.7 µs, Presidio 64 µs, patterns 4.9 µs.">
 </picture>
 
@@ -213,7 +213,7 @@ We wrote the test data, so this shows how the tools differ, not how they would s
 [parda-demo](https://github.com/Kshitiz1403/parda-demo) is a made-up payments company. Its services leak the way real code does: a forgotten debug log of request bodies, a card number in an error, request headers dumped when the bank times out, an Aadhaar number in a URL that tracing records. `docker compose up --build` starts everything with a Grafana dashboard.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/demo-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/Kshitiz1403/parda/images/demo-dark.png">
   <img src="images/demo-light.png" alt="Customers send requests to payments-api and kyc-api, which call bank-gateway. All three send logs and traces to one Collector. There, logs go through Parda to Grafana, and a copy also goes straight to Grafana without Parda, for the comparison panel. Grafana shows leaks by service and where to fix them.">
 </picture>
 
